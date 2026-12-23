@@ -1,0 +1,4 @@
+# Ton profil réel : garde-le hors du dépôt
+Profil.perso.gs
+*.perso.gs
+.DS_Store
