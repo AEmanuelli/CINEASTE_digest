@@ -1,0 +1,8 @@
+{
+  "name": "Cinéaste Digest",
+  "description": "Trie les annonces de casting de cineaste.org selon ton profil et prépare tes candidatures dans un espace privé.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

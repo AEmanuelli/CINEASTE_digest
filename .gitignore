@@ -2,3 +2,7 @@
 Profil.perso.gs
 *.perso.gs
 .DS_Store
+data/
+.env
+.env.*
+!.env.example

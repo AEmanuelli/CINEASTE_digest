@@ -1,0 +1,231 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private owner record anchoring all subcollections for an authenticated Cinéaste Digest user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated user UID."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["ownerId", "createdAt", "updatedAt"]
+    },
+    "ActorProfile": {
+      "title": "ActorProfile",
+      "description": "Strictly private casting profile and preferences used for role matching and email drafting.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nom": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "telephone": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "email": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "genre": { "type": "string", "enum": ["", "femme", "homme"] },
+        "rolesGenre": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "naissance": { "type": "string", "minLength": 0, "maxLength": 10 },
+        "age": { "type": "integer" },
+        "margeAge": { "type": "integer" },
+        "tailleCm": { "type": "integer" },
+        "margeTailleCm": { "type": "integer" },
+        "origine": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "physique": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "corpulence": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "ville": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "precisionVille": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "zone": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "formation": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "experience": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "pratiques": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "langues": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "etudes": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "portfolio": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "cvUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "benevole": { "type": "boolean" },
+        "benevoleHorsZone": { "type": "boolean" },
+        "figuration": { "type": "boolean" },
+        "exclusions": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "bonus": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "styleMails": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "expediteurNewsletter": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "seuilScore": { "type": "integer" },
+        "categories": {
+          "type": "array",
+          "description": "Selected cineaste.org newsletter categories (max 10)."
+        },
+        "metiers": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "materiel": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "disponibilites": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "nom",
+        "genre",
+        "benevole",
+        "benevoleHorsZone",
+        "figuration",
+        "seuilScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CastingDigest": {
+      "title": "CastingDigest",
+      "description": "Metadata summary of one analyzed casting newsletter.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "mailDate": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "source": { "type": "string", "enum": ["adresse", "partage", "manuel", "gmail"] },
+        "gmailMessageId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "nbDetectees": { "type": "integer" },
+        "nbAnalysees": { "type": "integer" },
+        "nbRetenues": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "subject",
+        "source",
+        "nbDetectees",
+        "nbAnalysees",
+        "nbRetenues",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CastingItem": {
+      "title": "CastingItem",
+      "description": "Single matched opportunity from cineaste.org and private outreach email draft.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "digestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "numero": { "type": "integer" },
+        "titre": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "categorie": {
+          "type": "string",
+          "enum": ["comediens", "techniciens", "materiel", "financements", "stages", "emplois", "communaute", "autre"]
+        },
+        "niveau": { "type": "string", "enum": ["haute", "normale", "basse"] },
+        "score": { "type": "integer" },
+        "raison": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "details": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "contactNom": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "contactEmail": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "lien": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "mailObjet": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "mailCorps": { "type": "string", "minLength": 0, "maxLength": 5000 },
+        "statut": {
+          "type": "string",
+          "enum": ["nouveau", "brouillon", "envoye", "refuse", "archive"]
+        },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "gmailDraftId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "digestId",
+        "numero",
+        "titre",
+        "niveau",
+        "score",
+        "statut",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SharedEdition": {
+      "title": "SharedEdition",
+      "description": "Plain-text cineaste.org newsletter edition stored once and shared across authenticated members (zero PII).",
+      "type": "object",
+      "properties": {
+        "uploadedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "isPublic": { "type": "boolean" },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "mailDate": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "rawText": { "type": "string", "minLength": 1, "maxLength": 60000 },
+        "nbDetectees": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uploadedBy",
+        "isPublic",
+        "subject",
+        "rawText",
+        "nbDetectees",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/shared_editions/{editionId}": {
+      "schema": { "$ref": "#/entities/SharedEdition" },
+      "description": "Shared plain-text newsletter editions readable by all signed-in members."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private root document owned by the authenticated user."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/ActorProfile" },
+      "description": "Strictly private actor profile (docId must be 'profile') containing PII."
+    },
+    "/users/{userId}/digests/{digestId}": {
+      "schema": { "$ref": "#/entities/CastingDigest" },
+      "description": "Analyzed casting newsletters strictly isolated per user."
+    },
+    "/users/{userId}/castings/{castingId}": {
+      "schema": { "$ref": "#/entities/CastingItem" },
+      "description": "Matched casting opportunities, draft application emails, and private tracking status."
+    }
+  }
+}

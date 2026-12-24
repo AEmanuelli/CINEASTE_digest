@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Anton", "Arial Narrow", Impact, sans-serif;
+  --font-sans: "Work Sans", system-ui, -apple-system, sans-serif;
+  --color-cinema-red: #b3122e;
+  --color-cinema-dark: #9c1028;
+  --color-cinema-sun: #ffd23f;
+  --color-cinema-ink: #1a0d10;
+  --color-cinema-mute: #5d4a4e;
+  --color-cinema-soft: #fbf3f4;
+  --color-cinema-line: #e8d6da;
+  --color-cinema-ok: #1d7a45;
+  --color-priority-high: #2e9e5b;
+  --color-priority-mid: #e0a21a;
+  --color-priority-low: #8a8fa0;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 72px;
+  }
+
+  body {
+    margin: 0;
+    background-color: #ffffff;
+    color: #1a0d10;
+    font-family: "Work Sans", system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2 {
+    font-family: "Anton", "Arial Narrow", Impact, sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+
+  :focus-visible {
+    outline: 3px solid #ffd23f;
+    outline-offset: 2px;
+  }
+}
+
+.gsi-material-button {
+  user-select: none;
+  background-color: #ffffff;
+  border: 1px solid #dadce0;
+  border-radius: 9999px;
+  color: #1f1f1f;
+  cursor: pointer;
+  font-family: "Work Sans", system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  height: 48px;
+  padding: 0 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.gsi-material-button:hover:not(:disabled) {
+  background-color: #f8f9fa;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  transform: translateY(-1px);
+}
+
+.gsi-material-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}

@@ -1,0 +1,299 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOptStr(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptInt(data, field, minVal, maxVal) {
+      return !(field in data) || (data[field] is int && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll(['ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProfileMeta(data) {
+      return (!('telephone' in data) || (data.telephone is string && data.telephone.size() <= 40))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && (!('rolesGenre' in data) || (data.rolesGenre is string && data.rolesGenre.size() <= 160))
+        && (!('naissance' in data) || (data.naissance is string && data.naissance.size() <= 10))
+        && (!('age' in data) || (data.age is int && data.age >= 0 && data.age <= 120))
+        && (!('margeAge' in data) || (data.margeAge is int && data.margeAge >= 0 && data.margeAge <= 30))
+        && (!('tailleCm' in data) || (data.tailleCm is int && data.tailleCm >= 0 && data.tailleCm <= 260))
+        && (!('margeTailleCm' in data) || (data.margeTailleCm is int && data.margeTailleCm >= 0 && data.margeTailleCm <= 40))
+        && (!('origine' in data) || (data.origine is string && data.origine.size() <= 160))
+        && (!('physique' in data) || (data.physique is string && data.physique.size() <= 300))
+        && (!('corpulence' in data) || (data.corpulence is string && data.corpulence.size() <= 120))
+        && (!('ville' in data) || (data.ville is string && data.ville.size() <= 120))
+        && (!('precisionVille' in data) || (data.precisionVille is string && data.precisionVille.size() <= 120))
+        && (!('zone' in data) || (data.zone is string && data.zone.size() <= 160))
+        && (!('formation' in data) || (data.formation is string && data.formation.size() <= 500))
+        && (!('experience' in data) || (data.experience is string && data.experience.size() <= 2000))
+        && (!('pratiques' in data) || (data.pratiques is string && data.pratiques.size() <= 400))
+        && (!('langues' in data) || (data.langues is string && data.langues.size() <= 300))
+        && (!('etudes' in data) || (data.etudes is string && data.etudes.size() <= 300))
+        && (!('portfolio' in data) || (data.portfolio is string && data.portfolio.size() <= 500))
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500))
+        && (!('cvUrl' in data) || (data.cvUrl is string && data.cvUrl.size() <= 500))
+        && (!('exclusions' in data) || (data.exclusions is string && data.exclusions.size() <= 500))
+        && (!('bonus' in data) || (data.bonus is string && data.bonus.size() <= 500))
+        && (!('styleMails' in data) || (data.styleMails is string && data.styleMails.size() <= 300))
+        && (!('expediteurNewsletter' in data) || (data.expediteurNewsletter is string && data.expediteurNewsletter.size() <= 160))
+        && (!('metiers' in data) || (data.metiers is string && data.metiers.size() <= 400))
+        && (!('materiel' in data) || (data.materiel is string && data.materiel.size() <= 600))
+        && (!('disponibilites' in data) || (data.disponibilites is string && data.disponibilites.size() <= 300));
+    }
+
+    function isValidActorProfile(data, userId) {
+      return data.keys().hasAll(['ownerId', 'nom', 'genre', 'benevole', 'benevoleHorsZone', 'figuration', 'seuilScore', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'nom', 'telephone', 'email', 'genre', 'rolesGenre',
+          'naissance', 'age', 'margeAge', 'tailleCm', 'margeTailleCm',
+          'origine', 'physique', 'corpulence', 'ville', 'precisionVille', 'zone',
+          'formation', 'experience', 'pratiques', 'langues', 'etudes',
+          'portfolio', 'photoUrl', 'cvUrl', 'benevole', 'benevoleHorsZone',
+          'figuration', 'exclusions', 'bonus', 'styleMails',
+          'expediteurNewsletter', 'seuilScore',
+          'categories', 'metiers', 'materiel', 'disponibilites',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.nom is string && data.nom.size() <= 120
+        && data.genre is string && (data.genre in ['', 'femme', 'homme'])
+        && data.benevole is bool
+        && data.benevoleHorsZone is bool
+        && data.figuration is bool
+        && data.seuilScore is int && data.seuilScore >= 1 && data.seuilScore <= 100
+        && (!('categories' in data) || (
+          data.categories is list
+          && data.categories.size() <= 10
+          && (data.categories.size() == 0 || data.categories[0] is string)
+          && data.categories.toSet().hasOnly(['comediens', 'techniciens', 'materiel', 'financements', 'stages', 'emplois', 'communaute'])
+        ))
+        && isValidProfileMeta(data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCastingDigest(data, userId) {
+      return data.keys().hasAll(['ownerId', 'subject', 'source', 'nbDetectees', 'nbAnalysees', 'nbRetenues', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'subject', 'mailDate', 'source', 'gmailMessageId',
+          'nbDetectees', 'nbAnalysees', 'nbRetenues', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 240
+        && data.source is string && (data.source in ['adresse', 'partage', 'manuel', 'gmail'])
+        && data.nbDetectees is int && data.nbDetectees >= 0 && data.nbDetectees <= 1000
+        && data.nbAnalysees is int && data.nbAnalysees >= 0 && data.nbAnalysees <= 1000
+        && data.nbRetenues is int && data.nbRetenues >= 0 && data.nbRetenues <= 1000
+        && isOptStr(data, 'mailDate', 64)
+        && isOptStr(data, 'gmailMessageId', 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCastingItem(data, userId) {
+      return data.keys().hasAll(['ownerId', 'digestId', 'numero', 'titre', 'niveau', 'score', 'statut', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'digestId', 'numero', 'titre', 'categorie', 'niveau', 'score',
+          'raison', 'details', 'description', 'contactNom', 'contactEmail',
+          'lien', 'mailObjet', 'mailCorps', 'statut', 'notes', 'gmailDraftId',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidId(data.digestId)
+        && data.numero is int && data.numero >= 0 && data.numero <= 99999
+        && data.titre is string && data.titre.size() >= 1 && data.titre.size() <= 240
+        && (!('categorie' in data) || (data.categorie is string && data.categorie in ['comediens', 'techniciens', 'materiel', 'financements', 'stages', 'emplois', 'communaute', 'autre']))
+        && data.niveau is string && (data.niveau in ['haute', 'normale', 'basse'])
+        && data.score is int && data.score >= 0 && data.score <= 100
+        && data.statut is string && (data.statut in ['nouveau', 'brouillon', 'envoye', 'refuse', 'archive'])
+        && isOptStr(data, 'raison', 600)
+        && isOptStr(data, 'details', 600)
+        && isOptStr(data, 'description', 1000)
+        && isOptStr(data, 'contactNom', 160)
+        && isOptStr(data, 'contactEmail', 160)
+        && isOptStr(data, 'lien', 600)
+        && isOptStr(data, 'mailObjet', 240)
+        && isOptStr(data, 'mailCorps', 5000)
+        && isOptStr(data, 'notes', 2000)
+        && isOptStr(data, 'gmailDraftId', 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSharedEdition(data, userId) {
+      return data.keys().hasAll(['uploadedBy', 'isPublic', 'subject', 'rawText', 'nbDetectees', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uploadedBy', 'isPublic', 'subject', 'mailDate', 'rawText', 'nbDetectees', 'createdAt', 'updatedAt'])
+        && data.uploadedBy is string
+        && data.uploadedBy == userId
+        && data.uploadedBy == request.auth.uid
+        && isValidId(data.uploadedBy)
+        && data.isPublic is bool && data.isPublic == true
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 240
+        && (!('mailDate' in data) || (data.mailDate is string && data.mailDate.size() <= 64))
+        && data.rawText is string && data.rawText.size() >= 1 && data.rawText.size() <= 60000
+        && data.nbDetectees is int && data.nbDetectees >= 0 && data.nbDetectees <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Shared Newsletter Editions (plain text only, zero PII) ---
+    match /shared_editions/{editionId} {
+      allow get: if isSignedIn() && isValidId(editionId);
+      allow list: if isSignedIn() && resource.data.isPublic == true;
+      allow create: if isSignedIn()
+        && isValidId(editionId)
+        && isValidSharedEdition(incoming(), request.auth.uid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if false;
+      allow delete: if isOwner(existing().uploadedBy) && isValidId(editionId);
+    }
+
+    // --- Collection Match Blocks (Strictly Private Per User) ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Strictly private actor profile (PII isolation)
+      match /private/{docId} {
+        allow get: if isOwner(userId) && isValidId(userId) && docId == 'profile';
+        allow list: if false;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && docId == 'profile'
+          && isValidActorProfile(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && docId == 'profile'
+          && isValidActorProfile(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'nom', 'telephone', 'email', 'genre', 'rolesGenre',
+            'naissance', 'age', 'margeAge', 'tailleCm', 'margeTailleCm',
+            'origine', 'physique', 'corpulence', 'ville', 'precisionVille', 'zone',
+            'formation', 'experience', 'pratiques', 'langues', 'etudes',
+            'portfolio', 'photoUrl', 'cvUrl', 'benevole', 'benevoleHorsZone',
+            'figuration', 'exclusions', 'bonus', 'styleMails',
+            'expediteurNewsletter', 'seuilScore',
+            'categories', 'metiers', 'materiel', 'disponibilites',
+            'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(userId) && docId == 'profile';
+      }
+
+      // Analyzed newsletters (private per user)
+      match /digests/{digestId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(digestId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(digestId)
+          && isValidCastingDigest(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(digestId)
+          && isValidCastingDigest(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['nbRetenues', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(digestId);
+      }
+
+      // Matched casting opportunities & private drafts/status
+      match /castings/{castingId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(castingId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(castingId)
+          && isValidCastingItem(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId)/digests/$(incoming().digestId));
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(castingId)
+          && isValidCastingItem(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().digestId == existing().digestId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Edit draft email before sending (locked once status == 'envoye')
+            (existing().statut != 'envoye'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['mailObjet', 'mailCorps', 'gmailDraftId', 'statut', 'notes', 'updatedAt']))
+            ||
+            // Action: Update tracking status / notes / draft reference after sending
+            (incoming().diff(existing()).affectedKeys().hasOnly(['statut', 'notes', 'updatedAt']))
+          );
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(castingId);
+      }
+    }
+  }
+}
